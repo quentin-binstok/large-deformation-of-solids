@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{utils}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{references.bib}  % your bibliography file
+
+\usepackage{newcomputermodern}
+\usepackage{unicode-math}
+\setmathfont{NewCMMath-Book}
+
+\newtcolorbox{todo}{
+colback=orange!5,
+colframe=orange!75,
+title=Todo,
+coltitle=black,
+boxrule=1pt,
+arc=0pt,
+left=2mm, right=2mm, top=1mm, bottom=1mm
+}
+
+\renewcommand{\equationautorefname}{Eq.}
+\renewcommand{\figureautorefname}{Fig.}
+\renewcommand{\tableautorefname}{Tab.}
+\renewcommand{\sectionautorefname}{Sec.}
+\renewcommand{\subsectionautorefname}{Sec.}
+
+\fancyhead[RO, LE]{Large Deformation of Solids}
+\fancyhead[LO, RE]{\nouppercase\firstleftmark}
+
+
+\begin{document}
+\pagenumbering{roman}
+
+\input{cover/cover}
+
+\input{abstract}
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+
+\begin{todo}
+In the state of the art:
+	\begin{itemize}
+		\item Review of existing methods (including philosophy of semi-lagrangian methods)
+		\item Justify why this one exists
+		\item Mathematical explaination of the method
+		\begin{itemize}
+			\item Finite Element formalism
+			\item XIVS advection (insist)
+			\item Grid-particles interaction
+		\end{itemize}
+		\item Review of the main loop of the code, with the most important formulas
+	\end{itemize}
+
+In the results:
+	\begin{itemize}
+		\item Use PFEM as reference
+		\item Analyse 3 tests: "normal" CFL, medium one, high one
+		\item Analyze also the influence of the number of particles
+		\item And of the intermediate step max CFL (gotta modify the code for that)
+		\item If possible, analyze RK
+		\item Do that on several criterion:
+		\begin{itemize}
+			\item error wrt pfem
+			\item computation time
+		\end{itemize}
+	\end{itemize}
+
+Misc:
+	\begin{itemize}
+		\item discussion of results
+		\item Intro
+		\item conclusion
+		\item abstract
+	\end{itemize}
+\end{todo}
+
+\clearpage
+
+\input{sections/introduction}
+\clearpage
+
+\input{sections/state-of-the-art}
+\clearpage
+
+\printbibliography[heading=bibintoc]
+
+\end{document}
