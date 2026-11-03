@@ -13,6 +13,8 @@
 \RequirePackage{verbatim} % \begin{verbatim}
 \RequirePackage{listings} % \begin{lstlisting} or \lstinputlisting{file}
 \RequirePackage{minted} % \begin{minted}{lang}
+\RequirePackage{algorithm} % /begin{algorithm}
+\RequirePackage{algpseudocode} % \begin{algorithmic}
 
 % tables
 \RequirePackage{booktabs} % toprule, midrule, etc
@@ -37,9 +39,7 @@
 
 % misc
 \RequirePackage{makeidx} % \printindex, \index{key@entry}
-\RequirePackage[
-	% colorlinks
-]{hyperref} % links
+\RequirePackage{hyperref} % links
 \RequirePackage{fancyhdr}
 \RequirePackage{extramarks}
 \RequirePackage{tcolorbox}
@@ -103,11 +103,13 @@
 
 % delimiters
 \DeclarePairedDelimiter{\set}{\{}{\}}
+\DeclarePairedDelimiter\nm{\lVert}{\rVert}
 
 % operators etc
 \ProvideDocumentCommand{\ud}{}{\,\symrm{d}}
 \ProvideDocumentCommand{\grad}{}{\nabla}
-\ProvideDocumentCommand{\lap}{}{\varbigtriangleup}
+\ProvideDocumentCommand{\Div}{}{\nabla \cdot}
+\ProvideDocumentCommand{\lap}{}{\symrm \Delta}
 
 % sets
 \ProvideDocumentCommand{\R}{}{\symbb R}
@@ -117,6 +119,7 @@
 
 % derivatives
 \ProvideDocumentCommand{\dv}{mm}{\frac{d #1}{d #2}}
+\ProvideDocumentCommand{\Dv}{mm}{\frac{D #1}{D #2}}
 \ProvideDocumentCommand{\dvx}{m}{\dv{#1}{x}}
 \ProvideDocumentCommand{\dvt}{m}{\dv{#1}{t}}
 \ProvideDocumentCommand{\pdv}{omm}{
@@ -126,6 +129,10 @@
 	\frac{\partial #2}{\partial #3}
 	}
 }
+
+% readability
+\ProvideDocumentCommand{\vect}{}{\symbf}
+\ProvideDocumentCommand{\ten}{}{\symbf}
 
 %%%%%%%%%%%%%%%%%%%%%%%%
 % Macros and misc

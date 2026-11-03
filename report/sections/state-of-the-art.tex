@@ -1,1 +1,164 @@
 \section{State of the Art}
+
+\begin{todon}
+Small intro to the section, including equations that are solved.\\
+Try to introduce the notations used also.
+\end{todon}
+
+The present study is concerned with the simulation of incompressible Newtonian fluids. As such, the relevant physical equations are the incompressible Navier-Stokes equations, which are
+\begin{align}
+	\Div \vect u &= 0, \\
+	\rho \left( \pdv{\vect u}{t} + \vect u \cdot \grad \vect u \right ) &= \rho \vect g - \grad p + \lap \vect u, \label{eq:momentum-conservation}
+\end{align}
+with $\vect u$ the velocity of the fluid, $\rho$ its density, $t$ the time, $\vect g$ the gravitational acceleration, and $p$ the pressure.
+
+In the sections that follow, the motivation for the PFEM--2 method will be explained by comparing it to other CFD methods. Then, the method itself will be explained.
+
+\subsection{Motivation for the PFEM--2 method}
+
+\begin{todon}
+Possible to add more maths, mainly about the CFL? Right now there's really not much, it's hand-wavy
+\end{todon}
+
+A wide range of methods exist in Computational Fluid Dynamics (CFD). Some of the most well-known are the Finite Volume Method (FVM)\tref, the Discontinuous Galerkin (DG)\tref, or the Smoothed-Particle Hydrodynamics (SPH).\tref While these methods have proved their usefulness, they nontheless each suffer from flaws. The FVM  and DG methods both have difficulties handling flows with dominant advection\tref, due to their Eulerian nature. The SPH method does not have this problem, as it is a Lagrangian method. However, imposing Dirichlet boundary conditions becomes very complex, due to its meshless nature.\tref
+
+Semi-Lagrangian methods have the advantage of being able to represent accurately advection, as the Lagrangian formalism is much better suited for this than the Eulerian one\tref. It also allows to represent the boundary between two fluids in a more natural manner. Moreover, using a mesh or grid allows for an easier handling of boundary conditions than in methods such as SPH. Such methods are also quite fast, as explicit time integration is often used, and the Lagrangian formalism can be parallelised easily, whether it be on CPUs or GPUs\tref. However, a limitation of these methods has been the time integration method used for the advection. Indeed, the most simple way of doing this is to use a forward Euler scheme, meaning to solve
+\begin{equation}
+	\vect x^{n + 1}_p = \vect x^n_p + \int_{t}^{t + \Delta t} \vect u^n (\vect x^n_p) \ud \tau,
+	\label{eq:state-advect-euler-int}
+\end{equation}
+which is then equivalent to
+\begin{equation*}
+	\vect x^{n + 1}_p = \vect x_p^n + \Delta t \vect u^n (\vect x_p^n),
+\end{equation*}
+with $\vect x_p^n$ and $\vect u_p^n$ the position and velocity of particle $p$ at iteration $n$, and $\Delta t$ the duration of a time step.
+
+While this is computationally cheap and heavily parallelisable, such integration method is far from the exact solution, which is
+\begin{equation}
+	\vect x_p^{n + 1} = \vect x_p^n + \int_{t}^{t + \Delta t} \vect u^\tau (\vect x_p^\tau) \ud \tau.
+	\label{eq:state-advect-exact}
+\end{equation}
+Then, it becomes clear that \autoref{eq:state-advect-euler-int} approximates well \autoref{eq:state-advect-exact} only if $\Delta t$ is small. This limits the size of the time step used heavily, which is computationally expensive, as the Eulerian part of the computation has to be realised at each iteration. \todo[inline]{search on CFL < 1 and formulate here why we impose that. Garbage results or instability?}
+
+An alternative to forward Euler schemes is implicit schemes. The most common ones can be written in the form\tref
+\begin{equation*}
+	\vect x^{n + 1}_p = \vect x_p^n + (1 - \theta) \Delta t \vect u^n(\vect x_p^n) + \theta \Delta t \vect u^{n + 1}(\vect x_p^n),
+\end{equation*}
+with $\theta$ a parameter. While these schemes are more stable than the explicit ones, they nonetheless introduce much more complexity. Indeed, as $\vect u^{n + 1}$ is unknown a priori, it is needed to iterate to find the values of $\vect x^{n + 1}$ which satisfy the equation above. These computations are thus much more expensive than explicit ones.
+
+To solve these problems, Idelhson et al.\ have proposed an approximation of \autoref{eq:state-advect-exact} which is more exact than the forward Euler scheme, but stays explicit\tref. Their idea was to integrate following the streamlines at iteration $n$, which gives
+\begin{equation}
+	\vect x_p^{n + 1} = \vect x_p^n + \int_t^{t + \Delta t} \vect u^n(\vect x_p^\tau) \ud \tau.
+	\label{eq:state-xivs}
+\end{equation}
+The authors named this integration \textit{X-IVS}, for \textit{Explicit Integration following the Velocity Streamlines}. Note that at steady-state, \autoref{eq:state-xivs} is equivalent to \autoref{eq:state-advect-exact}. The detailed implementation of this advection algorithm is detailed in \todo{sec ref}.
+
+This numerical method is designed to allow for much larger CFL conditions, which then allows for a much better parallelisation. Indeed, while the advection of each particle is independent from the other ones, the Eulerian part on the grid is not. Thus, a better speed-up can be obtained when increasing the number of threads by having to solve the finite element part less, meaning that large time steps are desirable.
+
+\subsection{Description of the method}
+
+The PFEM--2 method is a semi-Lagrangian algorithm. As such, it consists in five steps at each iteration, which are
+\begin{itemize}
+	\item the application of the forces on the velocity field on the mesh,
+	\item the transfer of the data from the mesh to the particles,
+	\item the advection of the particles (here with the \textit{X-IVS} algorithm),
+	\item the transfer of the particle data back to the mesh,
+	\item if needed, the insertion and removal of particles.
+\end{itemize}
+
+The subsequent sections first describe the mathematical approximation realised when splitting the advection from the application of forces. Then, each of these steps is described, with the particular implementation in the present case of the PFEM--2 method.
+
+\subsubsection{Mathematical formalisation}
+
+The approximation realized here is a splitting of the operator of the momentum conservation equation \autoref{eq:momentum-conservation}. It is split into two sub-problems, which are \textit{(i)} the advection of the velocity field, and \textit{(ii)} the application of the forces on this field. 
+
+Indeed, the momentum conservation equation can be written as
+\begin{equation*}
+	\pdv{\vect u}{t} = \symcal A(\vect u) + \symcal B(\vect u)
+\end{equation*}
+with
+\begin{align*}
+	\symcal A(\vect u) &= - \vect u \cdot \grad \vect u, \\
+	\symcal B(\vect u) &= \vect g - \frac{1}{\rho} \grad p + \nu \lap \vect u, 
+\end{align*}
+$\nu$ being the kinematic viscosity of the fluid. The general solution of this PDE is
+\begin{equation*}
+	\vect u(t) = \e^{t(\symcal A + \symcal B)} \vect u_0
+\end{equation*}
+with $\e^{t(\symcal A + \symcal B)}$ the solution operator, and $\vect u_0 = \vect u(t = 0)$.
+
+As expanded by Holden et al.\ in \cite{holdenSplittingMethodsPartial2010}, the Lie-Trotter-Kato splitting consists in solving two PDEs, which are
+\begin{align}
+	\pdv{\vect u}{t} &= \symcal A(\vect u), \quad \vect u(t = 0) = \vect u_0 \label{eq:advection-op}\\ 
+	\pdv{\vect u}{t} &= \symcal B(\vect u), \quad \vect u(t = 0) = \vect u_A(t = \Delta t), \label{eq:forces-op}
+\end{align}
+one after the other over a time interval $\Delta t$, with $\vect u_A$ the solution of the first equation, leading to the solution 
+\begin{equation*}
+	\vect u (\Delta t) \approx \e^{\Delta t \symcal B} \e^{\Delta t \symcal A} \vect u_0.
+\end{equation*}
+This is a first-order approximation, which is particularly useful when finding the solution to \autoref{eq:advection-op} and \autoref{eq:forces-op} is possible, but solving directly the full equation is not.
+
+Moreover, by definition of the material derivative, \autoref{eq:advection-op} can be rewritten as
+\begin{equation*}
+    \Dv{\vect u}{t} = \vect 0.
+\end{equation*}
+Applying the method of characteristics to this PDE shows that the velocity remains constant along the curves corresponding to the trajectories of the fluid, described by the ODE
+\begin{equation}
+    \dv{\vect x}{t} = \vect u(\vect x, t). \label{eq:advection}
+\end{equation}
+This is the equation solved by the particle advection.
+
+The two equations that then remain to be solved on the mesh are
+\begin{align}
+	\Div \vect u &= 0, \\
+	\pdv{\vect u}{t} &= \vect g - \frac{1}{\rho} \grad p + \nu \lap \vect u,
+\end{align}
+with the initial velocity field being the one resulting from the advection of the particles, which is discussed in the following section.
+
+\subsubsection{Eulerian stage}
+
+\subsubsection{Advection of particles}
+
+The main innovation of the PFEM--2 method consists in computing the advection of particles by integrating \autoref{eq:advection} along the streamlines. The approximation of the solution of this equation is then
+\begin{equation}
+	\vect x_p^{n + 1} = \vect x_p^n + \int_t^{t + \Delta t} \vect u^n(\vect x_p^\tau) \ud \tau.
+	\label{eq:xivs}
+\end{equation} 
+
+While \autoref{eq:xivs} can be computed analytically \cite{idelsohnLargeTimestepExplicit2012, nadukandiNumericallyStableFormulas2015}, approximating this integral is much cheaper computationally. As such, the implemented solver uses intermediate forward Euler steps. The number of such steps is determined such that the corresponding intermediate CFL condition, computed as
+\begin{equation*}
+	\cfl = \frac{\Delta t_i \max\nm{\vect u}}{\Delta x},
+\end{equation*}
+with $\Delta t_i$ the intermediate time step, remains under $\num{0.1}$. This leads to
+\begin{equation*}
+	\Delta t_i \le \frac{\num{0.1} \Delta x}{\max \nm{\vect u}}.
+\end{equation*}
+
+Each forward Euler step then applies to the position of each particle $p$
+\begin{equation*}
+	\vect x_p \to \vect x_p + \vect u_m (\vect x_p) \Delta t_i
+\end{equation*}
+$n = \Delta t / \Delta t_i$ times. It will be noted that no value of the velocity changes during this step, as the mesh values are left untouched, and the values stores in the particles are not modified.
+
+The complete algorithm is detailed in Alg.~\ref{alg:xivs}. One will directly notice that interpolating the velocity using the mesh is not trivial. Indeed, even if the element in which the particle is located is known, one must still change the referential used to the one of the element, so that the value of the shape functions can be evaluated. It results that while this algorithm is simple, it still requires some compute power, which increases linearly with the time step.
+
+Another observation is that this algorithm is massively parallelisable. As each particle is independent of the other ones in this step, it is possible to implement this algorithm on a GPU. This is one of the advantages of the \textit{X-IVS} method by design \cite{idelsohnLargeTimestepExplicit2012}.
+
+\begin{algorithm}
+	\caption{The \textit{X-IVS} advection algorithm implemented using foward Euler sub-steps.}
+	\label{alg:xivs}
+	\begin{algorithmic}[1]
+		\State $\Delta t_i \gets \frac{\num{0.1} \Delta x}{\max \nm{\vect u}}$
+		\State $n \gets 0$
+		\ForAll{particles $p$}
+			\State $\vect x_p \gets \vect x_p^n$
+			\While{$n < \Delta t / \Delta t_i$}
+				\State $\vect u_m (\vect x_p)$ is determined by interpolation \Comment{Uses the mesh values}
+				\State $\vect x_p \gets \vect x_p + \vect u_m (\vect x_p) \Delta t_i$
+				\State $n \gets n + 1$
+			\EndWhile
+			\State $x_p^{n + 1} \gets x_p$
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
+

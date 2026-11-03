@@ -1,14 +1,25 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[12pt,a4paper]{article}
 
 \usepackage{utils}
-\usepackage[backend=biber,style=ieee]{biblatex}
+\usepackage[backend=biber,style=nature]{biblatex}
 \addbibresource{references.bib}  % your bibliography file
 
-\usepackage{newcomputermodern}
-\usepackage{unicode-math}
+\usepackage{todonotes}
 \setmathfont{NewCMMath-Book}
 
-\newtcolorbox{todo}{
+\setlength{\headheight}{14.5pt}
+\numberwithin{equation}{section}
+
+\NewDocumentCommand{\tref}{}{\todo{ref}}
+\DeclareMathOperator{\cfl}{CFL}
+
+\NewDocumentCommand{\DG}{}{DG\index{Discontinuous Galerkin}}
+\NewDocumentCommand{\FVM}{}{FVM\index{Finite Volume Method}}
+\NewDocumentCommand{\pfemtwo}{}{PFEM-2\index{Particle Finite Element Method 2}}
+\NewDocumentCommand{\pfem}{}{PFEM\index{Particle Finite Element Method}}
+\NewDocumentCommand{\sph}{}{SPH\index{Smoothed-Particle Hydrodynamics}}
+
+\newtcolorbox{todon}{
 colback=orange!5,
 colframe=orange!75,
 title=Todo,
@@ -41,7 +52,7 @@ left=2mm, right=2mm, top=1mm, bottom=1mm
 
 \pagenumbering{arabic}
 
-\begin{todo}
+\begin{todon}
 In the state of the art:
 	\begin{itemize}
 		\item Review of existing methods (including philosophy of semi-lagrangian methods)
@@ -76,7 +87,7 @@ Misc:
 		\item conclusion
 		\item abstract
 	\end{itemize}
-\end{todo}
+\end{todon}
 
 \clearpage
 
@@ -84,6 +95,9 @@ Misc:
 \clearpage
 
 \input{sections/state-of-the-art}
+\clearpage
+
+\input{sections/ai_declaration}
 \clearpage
 
 \printbibliography[heading=bibintoc]

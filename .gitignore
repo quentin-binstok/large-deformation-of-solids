@@ -1,2 +1,6 @@
 *.pdf
 *.bbl
+*.bbl-SAVE-ERROR
+*.tar.xz
+results/
+archives/
