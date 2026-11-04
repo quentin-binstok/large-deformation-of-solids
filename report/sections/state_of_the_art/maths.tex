@@ -1,0 +1,47 @@
+\subsubsection{Mathematical formalisation}
+
+The approximation realized here is a splitting of the operator of the momentum conservation equation \autoref{eq:momentum-conservation}. It is split into two sub-problems, which are \textit{(i)} the advection of the velocity field, and \textit{(ii)} the application of the forces on this field. 
+
+Indeed, the momentum conservation equation can be written as
+\begin{equation*}
+	\pdv{\vect u}{t} = \symcal A(\vect u) + \symcal B(\vect u)
+\end{equation*}
+with
+\begin{align*}
+	\symcal A(\vect u) &= - \vect u \cdot \grad \vect u, \\
+	\symcal B(\vect u) &= \vect g - \frac{1}{\rho} \grad p + \nu \lap \vect u, 
+\end{align*}
+$\nu$ being the kinematic viscosity of the fluid. The general solution of this PDE is
+\begin{equation*}
+	\vect u(t) = \e^{t(\symcal A + \symcal B)} \vect u_0
+\end{equation*}
+with $\e^{t(\symcal A + \symcal B)}$ the solution operator, and $\vect u_0 = \vect u(t = 0)$.
+
+As expanded by Holden et al.\ in \cite{holdenSplittingMethodsPartial2010}, the Lie-Trotter-Kato splitting consists in solving two PDEs, which are
+\begin{align}
+	\pdv{\vect u}{t} &= \symcal A(\vect u), \quad \vect u(t = 0) = \vect u_0 \label{eq:advection-op}\\ 
+	\pdv{\vect u}{t} &= \symcal B(\vect u), \quad \vect u(t = 0) = \vect u_A(t = \Delta t), \label{eq:forces-op}
+\end{align}
+one after the other over a time interval $\Delta t$, with $\vect u_A$ the solution of the first equation, leading to the solution 
+\begin{equation*}
+	\vect u (\Delta t) \approx \e^{\Delta t \symcal B} \e^{\Delta t \symcal A} \vect u_0.
+\end{equation*}
+This is a first-order approximation, which is particularly useful when finding the solution to \autoref{eq:advection-op} and \autoref{eq:forces-op} is possible, but solving directly the full equation is not.
+
+Moreover, by definition of the material derivative, \autoref{eq:advection-op} can be rewritten as
+\begin{equation*}
+    \Dv{\vect u}{t} = \vect 0.
+\end{equation*}
+Applying the method of characteristics to this PDE shows that the velocity remains constant along the curves corresponding to the trajectories of the fluid, described by the ODE
+\begin{equation}
+    \dv{\vect x}{t} = \vect u(\vect x, t). \label{eq:advection}
+\end{equation}
+This is the equation solved by the particle advection.
+
+The two equations that then remain to be solved on the mesh are
+\begin{align}
+	\Div \vect u &= 0, \\
+	\pdv{\vect u}{t} &= \vect g - \frac{1}{\rho} \grad p + \nu \lap \vect u,
+\end{align}
+with the initial velocity field being the one resulting from the advection of the particles, which is discussed in the following section.
+
