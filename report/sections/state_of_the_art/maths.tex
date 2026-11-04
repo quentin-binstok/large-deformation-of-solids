@@ -40,8 +40,8 @@ This is the equation solved by the particle advection.
 
 The two equations that then remain to be solved on the mesh are
 \begin{align}
-	\Div \vect u &= 0, \\
-	\pdv{\vect u}{t} &= \vect g - \frac{1}{\rho} \grad p + \nu \lap \vect u,
+	\Div \vect u &= 0, \nonumber \\
+	\pdv{\vect u}{t} &= \vect g - \frac{1}{\rho} \grad p + \nu \lap \vect u, \label{eq:mesh-forces}
 \end{align}
 with the initial velocity field being the one resulting from the advection of the particles, which is discussed in the following section.
 

@@ -1,1 +1,49 @@
 \subsubsection{Eulerian stage}
+
+The equations to be solved on the mesh are \autoref{eq:mesh-forces}. This is done by deriving a weak form of these equations, and then discretising both spatially and temporally.
+
+The derivation of the weak form is inspired from Février and Neutelers \cite{fevrierTFE, neutelersSimulationLidDriven2026}. First, let the $L^2 (\Omega)$ and $H^1 (\Omega)$ spaces such that
+\begin{align*}
+	L^2 (\Omega) &= \set{f\colon \Omega \to \R^n \colon \int_\Omega \nm{f}^2 \ud \Omega < \infty }, \\
+	H^1 (\Omega) &= \set{f \colon \Omega \to \R^n \colon f \in L^2 (\Omega) \text{ and } \grad f \in L^2 (\Omega)}
+\end{align*}
+with $n \in \N$.
+
+From this, the spaces of admissible test functions can be introduced. Let $S^v$ and $S^p$ the spaces of admissible test functions for the velocity and pressure respectively, such that
+\begin{align*}
+	S^v &= \set{\vect w \in H^1 (\Omega) \colon \Omega \to \R^d \colon \vect w = \vect 0 \text{ on } S_D}, \\
+	S^p &= \set{q \in L^2 (\Omega) \colon \Omega \to \R }
+\end{align*}
+with $S_D \subset \partial \Omega$ the part of the border of $\Omega$ where Dirichlet boundary conditions are applied, and $d$ the dimension of the problem treated.
+
+Let us now multiply the mass and momentum conservation equations by $q$ and $\vect w$ respectively, and then integrate them on $\Omega$. This gives
+\begin{align*}
+	\int_\Omega q \Div \vect u \ud \Omega &= 0, \\
+	\int_\Omega \vect w \cdot \rho \pdv{\vect u}{t} \ud \Omega &= \int_\Omega \left( \vect w \cdot \rho \vect g - \vect w \cdot \grad p + \vect w \cdot \mu \lap \vect u \right) \ud \Omega \\
+	&= \int_\Omega \left( \rho \vect w \cdot \vect g + \vect w \cdot (\Div \ten \sigma) \right) \ud \Omega, 
+\end{align*}
+as $\ten \sigma = -p \ten I + \mu (\grad \vect u + \grad \vect u\trans)$ and $\Div (\grad \vect u\trans) = \grad (\Div \vect u) = \vect 0$ due to the incompressibility condition. Afterwards, to reduce the derivability requirements on $\vect u$ and $p$, integration by parts can be used on the second equation, giving
+\begin{equation*}
+	\int_\Omega \rho \vect w \cdot \pdv{\vect u}{t} \ud \Omega = \int_\Omega \left( \rho \vect w \cdot \vect g - \grad \vect w : \ten \sigma \right) \ud \Omega + \int_{\partial \Omega} \vect w \cdot \ten \sigma \vect n \ud S
+\end{equation*}
+with $\vect n$ the unit vector normal to the border $\partial \Omega$.
+
+As $\vect w = \vect 0$ on $S_D$, and as $\ten \sigma \vect n = \vect t$ the surface tractions, one has
+\begin{equation*}
+	\int_{\partial \Omega} \vect w \cdot \ten \sigma \vect n \ud S = \int_{\partial \Omega \setminus S_D} \vect w \cdot \vect t \ud S.
+\end{equation*}
+The boundary conditions that will be imposed are thus Dirichlet boundary conditions on $\vect u$ over $S_D$, and Neumann boundary conditions on the surface tractions on $S_N = \partial \Omega \setminus S_D$.
+
+The weak form can finally be written as: find $\vect u \in H^1(\Omega)$ with $\vect u = \vect u_D$ on $S_D$, such that for all $\vect w \in S^v$ and $q \in S^p$,
+\begin{align*}
+	\int_\Omega q \Div \vect u \ud \Omega &= 0, \\
+	\int_\Omega \rho \vect w \cdot \pdv{\vect u}{t} \ud \Omega &= \int_\Omega \left( \rho \vect w \cdot \vect g + p \grad \vect w - \mu \grad \vect w : (\grad \vect u + \grad \vect u\trans) \right) \ud \Omega + \int_{S_N} \vect w \cdot \vect t \ud S,
+\end{align*}
+as $\ten \sigma = -p \ten I + \mu (\grad \vect u + \grad \vect u\trans)$.
+
+This weak form can now be discretised, which is done in a standard way. As finite elements are used, the velocity and pressure fields are first discretised as
+\begin{align*}
+	\vect u(\vect x, t) \approx \sum_{i = 1}^{n_p} N_i (\vect x) \vect u_i(t), \\
+	p(\vect x, t) \approx \sum_{i = 1}^{n_p} N_i(\vect x) p_i(t),
+\end{align*}
+where $n_p$ is the number of nodes in an element, and where $N_i$ are the shape functions associated with each node. Thus, $\vect u_i$ and $p_i$ are the values of the velocity and pressure at the nodes.
