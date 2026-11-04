@@ -35,15 +35,79 @@ As $\vect w = \vect 0$ on $S_D$, and as $\ten \sigma \vect n = \vect t$ the surf
 The boundary conditions that will be imposed are thus Dirichlet boundary conditions on $\vect u$ over $S_D$, and Neumann boundary conditions on the surface tractions on $S_N = \partial \Omega \setminus S_D$.
 
 The weak form can finally be written as: find $\vect u \in H^1(\Omega)$ with $\vect u = \vect u_D$ on $S_D$, such that for all $\vect w \in S^v$ and $q \in S^p$,
-\begin{align*}
-	\int_\Omega q \Div \vect u \ud \Omega &= 0, \\
-	\int_\Omega \rho \vect w \cdot \pdv{\vect u}{t} \ud \Omega &= \int_\Omega \left( \rho \vect w \cdot \vect g + p \grad \vect w - \mu \grad \vect w : (\grad \vect u + \grad \vect u\trans) \right) \ud \Omega + \int_{S_N} \vect w \cdot \vect t \ud S,
-\end{align*}
+\begin{align}
+	\int_\Omega q \Div \vect u \ud \Omega &= 0,\label{eq:weak-mass} \\
+	\int_\Omega \rho \vect w \cdot \pdv{\vect u}{t} \ud \Omega &= \int_\Omega \left( \rho \vect w \cdot \vect g + p \grad \vect w - \mu \grad \vect w : (\grad \vect u + \grad \vect u\trans) \right) \ud \Omega + \int_{S_N} \vect w \cdot \vect t \ud S, \label{eq:weak-momentum}
+\end{align}
 as $\ten \sigma = -p \ten I + \mu (\grad \vect u + \grad \vect u\trans)$.
 
-This weak form can now be discretised, which is done in a standard way. As finite elements are used, the velocity and pressure fields are first discretised as
+This weak form can now be discretised, which is done in a standard way \cite{neutelersSimulationLidDriven2026}. As finite elements are used, the velocity and pressure fields are first discretised as
 \begin{align*}
 	\vect u(\vect x, t) \approx \sum_{i = 1}^{n_p} N_i (\vect x) \vect u_i(t), \\
 	p(\vect x, t) \approx \sum_{i = 1}^{n_p} N_i(\vect x) p_i(t),
 \end{align*}
-where $n_p$ is the number of nodes in an element, and where $N_i$ are the shape functions associated with each node. Thus, $\vect u_i$ and $p_i$ are the values of the velocity and pressure at the nodes.
+where $n_p$ is the number of nodes in an element, and where $N_i$ are the shape functions associated with each node. Thus, $\vect u_i$ and $p_i$ are the values of the velocity and pressure at the nodes, such that $\vect u(\vect x_i) = \vect u_i$ and $p(\vect x_i) = p_i$, with $\vect x_i$ the position of the node.
+
+Restricting this analysis to two dimensions, let us consider linear triangular elements, as implemented in the present solver. The value of the pressure and velocity in an element can then be written in a matrix form as
+\begin{equation*}
+	\vect u(\vect x, t) \approx \mat N_{\vect u} (\vect x) \mat u_e (t) \quad \text { and } \quad
+	p(\vect x, t) \approx \mat N_p(\vect x) \mat p_e(t),
+\end{equation*}
+with
+\begin{align*}
+	\mat N_{\vect u} (\vect x) &=
+	\begin{bmatrix}
+		N_1(\vect x) & N_2(\vect x) & N_3 (\vect x) & 0 & 0 & 0 \\
+		0 & 0 & 0 & N_1(\vect x) & N_2(\vect x) & N_3(\vect x)
+	\end{bmatrix}, \\
+	\mat N_p(\vect x) &= \begin{bmatrix} N_1(\vect x) & N_2(\vect x) & N_3(\vect x)  \end{bmatrix}, \\
+	\mat u_e(t) &= \begin{bmatrix} u_1(t) & u_2(t) & u_3(t) & v_1(t) & v_2(t) & v_3(t) \end{bmatrix}\trans, \\
+	\mat p_e(t) &= \begin{bmatrix} p_1(t) & p_2(t) & p_3(t) \end{bmatrix}\trans.
+\end{align*}
+
+Following the Bubnov-Galerkin projection principle, the space of the test functions used in the weak formulation is reduced to being the set of linear combinations of the shape functions of the elements. As such, the test functions considered here can be expressed in the form
+\begin{equation*}
+	\vect w = \mat N_{\vect u} (\vect x) \mat w_e \quad \text{ and } \quad q = \mat N_p (\vect x) \mat q_e, 
+\end{equation*}
+with $\mat w_e$ and $\mat q_e$ of the same form as $\mat u_e$ and $\mat p_e$ respectively.
+
+As the shape functions considered are non-zero only on elements which share the node associated to the function, the integrals present in the weak formulation can be decomposed into the sum of integrals over each element. As such, let the chosen domain be $\Omega = V_e$ the volume of an element, and thus $\partial \Omega = S_e$ the surface of this element. The mesh being fixed, these volume and surface do not depend on the time.
+
+This discretisation can now be introduced in the weak form. The mass conservation equation \autoref{eq:weak-mass} then becomes
+\begin{equation}
+	\int_{V_e} \mat q_e\trans \mat N_p\trans \grad\trans \mat N_{\vect u} \mat u_e \ud V_e =
+ 	\mat q_e\trans \int_{V_e} \mat N_p\trans \grad\trans \mat N_{\vect u} \ud V_e \mat u_e = 0, \label{eq:disc-mass}
+\end{equation}
+where $\grad\trans = \begin{bmatrix} \partial_x & \partial_y \end{bmatrix}$ is the transpose of the gradient operator. The $\mat q_e$ and $\mat u_e$ vectors could be put outside of the integral as they do not depend on $\vect x$. As \autoref{eq:disc-mass} must be verified for all test functions, this means that the condition
+\begin{equation}
+	\int_{V_e} \mat N_p\trans \grad\trans \mat N_{\vect u} \ud V_e \mat u_e = \mat D_e \mat u_e = 0 \label{eq:semi-disc-mass}
+\end{equation}
+is obtained, with $\mat D_e = \int_{V_e} \mat N_p\trans \grad\trans \mat N_{\vect u} \ud V_e$.
+
+A similar method can be used for the momentum conservation equation \autoref{eq:weak-momentum}. Taking into account that it must be verified for all $\mat w_e$, one finds
+\begin{equation}
+	\mat M_e \pdv{\mat u_e}{t} = \mat f_{e} + \mat D_e\trans \mat p_e - \mat K_e \mat u_e, \label{eq:semi-disc-momentum}
+\end{equation}
+with
+\begin{align*}
+	\mat M_e &= \int_{V_e} \rho \mat N_{\vect u}\trans \mat N_{\vect u} \ud V_e, \\
+	\mat f_e &= \int_{V_e} \rho \mat N_{\vect u}\trans \mat g \ud V_e + \int_{S_e} \mat N_{\vect u}\trans \mat t \ud S_e, \\
+	\mat K_e &= \int_{V_e} \mu \mat B_{\vect u}\trans \mat d_{\text{diag}} \mat B_{\vect u} \ud V_e,
+\end{align*}
+with $\mat d_{\text{diag}} = \begin{bmatrix} 2, 2, 1 \end{bmatrix}$, and
+\begin{equation*}
+	\mat B_{\vect u} =
+	\begin{bmatrix}
+		\dpdv{N_1}{x} & \dpdv{N_2}{x} & \dpdv{N_3}{x} & 0 & 0 & 0 \\
+		0 & 0 & 0 & \dpdv{N_1}{y} & \dpdv{N_2}{y} & \dpdv{N_3}{y} \\
+		\dpdv{N_1}{y} & \dpdv{N_2}{y} & \dpdv{N_3}{y} & \dpdv{N_1}{x} & \dpdv{N_2}{x} & \dpdv{N_3}{x}
+	\end{bmatrix}.
+\end{equation*}
+
+The global system discretised spatially can then be assembled from the elemental matrices introduced in \autoref{eq:semi-disc-mass} and \autoref{eq:semi-disc-momentum}, yielding
+\begin{equation}
+	\begin{dcases}
+		\mat D \mat u(t) = \mat 0 \\
+		\mat M \dpdv{\mat u}{t} (t) = \mat f + \mat D\trans \mat p(t) - \mat K \mat u(t).
+	\end{dcases}
+\end{equation}
