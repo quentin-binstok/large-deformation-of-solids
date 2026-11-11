@@ -1,6 +1,6 @@
 \subsubsection{Eulerian stage}
 
-The equations to be solved on the mesh are \autoref{eq:mesh-forces}. This is done by deriving a weak form of these equations, and then discretising both spatially and temporally.
+The equations to be solved on the mesh are \autoref{eq:mesh-forces}, with $\mat{\hat u}^{n + 1}$ as initial condition on the velocity. This is done by deriving a weak form of these equations, and then discretising both spatially and temporally.
 
 The derivation of the weak form is inspired from Février and Neutelers \cite{fevrierTFE, neutelersSimulationLidDriven2026}. First, let the $L^2 (\Omega)$ and $H^1 (\Omega)$ spaces such that
 \begin{align*}
@@ -109,5 +109,72 @@ The global system discretised spatially can then be assembled from the elemental
 	\begin{dcases}
 		\mat D \mat u(t) = \mat 0 \\
 		\mat M \dpdv{\mat u}{t} (t) = \mat f + \mat D\trans \mat p(t) - \mat K \mat u(t).
-	\end{dcases}
+	\end{dcases}\label{eq:semi-disc-system}
 \end{equation}
+
+However, this system does not satisfy the Ladyzhenskaya-Babuška-Brezzi (LBB) condition \cite{doneaFiniteElementMethods2003}, hence a stabilisation method is necessary. The Pressure Stabilizing Petrov-Galerkin \cite{hughesNewFiniteElement1986} method was used, with the stabilisation parameter $\tau_{\text{PSPG}}$ \cite{tezduyarStabilizedFiniteElement1991} being
+\begin{equation*}
+	\tau_{\text{PSPG}} = \left[ \left( \frac{2}{\Delta t} \right)^2 + \left( \frac{2 \nm{\vect u_e}}{\tilde h_e} \right)^2 + 9 \left( \frac{4 \mu}{( \tilde h_e )^2 \rho} \right)^2 \right]^{-1/2},
+\end{equation*}
+with $\nm{\vect u_e}$ the average velocity over the element, and $\tilde h_2 = h_e / 2$ a characteristic size of the element.
+
+Hence, \autoref{eq:semi-disc-system} is rewritten as
+\begin{equation}
+	\begin{dcases}
+		\mat C \pdv{\mat u(t)}{t} - \mat D \mat u(t) + \mat L \mat p(t) = \mat h \\
+		\mat M \dpdv{\mat u}{t} (t) - \mat D\trans \mat p(t) + \mat K \mat u(t) = \mat f,
+	\end{dcases}\label{eq:semi-disc-system-stab}
+\end{equation}
+with
+\begin{align*}
+	\mat C &= \sum_e \int_{V_e} \tau_{\text{PSPG}} \mat B_p^T \mat N_{\vect u} \ud V_e, &\mat L = \sum_e \int_{V_e} \tau_{\text{PSPG}} \mat B_p^T \mat B_p \ud V_e, \\
+	\mat h &= \sum_e \int_{V_e} \tau_{\text{PSPG}} \rho \mat B_p^T \mat g \ud V_e, &\mat B_p =
+	\begin{bmatrix}
+		\pdv{N_1}{x} & \pdv{N_2}{x} & \pdv{N_3}{x} \\
+		\pdv{N_1}{y} & \pdv{N_2}{y} & \pdv{N_3}{y}
+	\end{bmatrix}.
+\end{align*}
+Note that \autoref{eq:semi-disc-system-stab} is now a non-linear system, as both equations are coupled via the velocity and pressure.
+
+The system can now be discretised in time. As the pressure acts as a Lagrange multiplier in \autoref{eq:semi-disc-system-stab}, an implicit scheme has to be used. Hence, a backward Euler scheme was implemented \cite{fevrierTFE}, discretising the derivatives in time as
+\begin{equation*}
+	\pdv{\mat u}{t} \approx \frac{\mat u^{n + 1} - \mat{\hat u}^{n + 1}}{\Delta t},
+\end{equation*}
+with $\mat u^{n + 1}$ the velocity at the end of the time-step, and $\mat{\hat u}^{n + 1}$ the predictor of the velocity obtained after the advection of the particles. Moreover, $\mat u(t)$ and $\mat p(t)$ are taken at being $\mat u^{n + 1}$ and $\mat p^{n + 1}$ respectively, and a similar discretisation is used for the different matrices. The linear system obtained then is
+\begin{equation*}
+	\begin{bmatrix}
+		\dfrac{1}{\Delta t} \mat C^{n + 1} - \mat D^{n + 1} & \mat L^{n + 1}\vspace{2mm} \\
+		\dfrac{1}{\Delta t} \mat M^{n + 1} + \mat K^{n + 1} & -(\mat D^{n + 1})\trans
+	\end{bmatrix}
+	\begin{bmatrix}
+		\mat u^{n + 1} \\
+		\mat p^{n + 1}
+	\end{bmatrix}
+	=
+	\begin{bmatrix}
+		\mat h^{n + 1} + \dfrac{1}{\Delta t} \mat C^{n + 1} \mat{\hat u}^{n + 1}\vspace{2mm} \\
+		\mat f^{n + 1} + \dfrac{1}{\Delta t} \mat M^{n + 1} \mat{\hat u}^{n + 1}
+	\end{bmatrix}.
+\end{equation*}
+Let us denote the left-hand side matrix $\mat A^{n + 1}$, the vector of unknowns $\mat q^{n + 1}$, and the right-hand side vector $\mat b^{n + 1}$.
+
+The Picard (fixed-point) algorithm was chosen to solve this system, due to its simplicity. The final algorithm is detailed in Alg.~\ref{alg:picard}. Note that the Dirichlet boundary conditions have to be imposed on $\mat{\hat u}$ and $\mat u$ at each iteration, while the Neumann boundary conditions have been included in $\mat f$.
+
+\begin{algorithm}
+	\caption{The Eulerian part of the PFEM--2 method as described here. $\varepsilon$ is the user-chosen tolerance, and $\varepsilon_k$ is the one computed using values at iteration $k$.}
+	\label{alg:picard}
+	\begin{algorithmic}[1]
+		% \State $\mat q_k \gets \begin{bmatrix} \mat{\hat u}^{n + 1} & \mat p^n \end{bmatrix}\trans$
+		\State $\mat{u}_k \gets \mat{\hat u}^{n + 1}$
+		\State $\varepsilon_k \gets +\infty$
+		\State $k \gets 0$
+		\While{$\varepsilon_k > \varepsilon$}
+			\State Compute matrices $\mat A_k$, $\mat b_k$
+			\State Solve $\mat A_k \mat q_{k + 1} = \mat b_k$
+			\State $k \gets k + 1$
+			\State $\varepsilon_k = \nm{\mat u_{k} - \mat u_{k - 1}} / \nm{\mat u_k}$
+		\EndWhile
+		\State $\mat u^{n + 1} \gets \mat u_k$
+	\end{algorithmic}
+\end{algorithm}
+

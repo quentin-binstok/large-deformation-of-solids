@@ -15,7 +15,7 @@
 
 \NewDocumentCommand{\DG}{}{DG\index{Discontinuous Galerkin}}
 \NewDocumentCommand{\FVM}{}{FVM\index{Finite Volume Method}}
-\NewDocumentCommand{\pfemtwo}{}{PFEM-2\index{Particle Finite Element Method 2}}
+\NewDocumentCommand{\pfemtwo}{}{PFEM--2\index{Particle Finite Element Method 2}}
 \NewDocumentCommand{\pfem}{}{PFEM\index{Particle Finite Element Method}}
 \NewDocumentCommand{\sph}{}{SPH\index{Smoothed-Particle Hydrodynamics}}
 
@@ -55,15 +55,15 @@ left=2mm, right=2mm, top=1mm, bottom=1mm
 \begin{todon}
 In the state of the art:
 	\begin{itemize}
-		\item Review of existing methods (including philosophy of semi-lagrangian methods)
-		\item Justify why this one exists
-		\item Mathematical explaination of the method
+		\item Motivation of the method
+		
+		\item In implementation details:
 		\begin{itemize}
-			\item Finite Element formalism
-			\item XIVS advection (insist)
-			\item Grid-particles interaction
+			\item Handling of particles (addition, removal)
+			\item Evolution of the time-step
+			\item Alternative choices, mainly: mesh->particles, advection integration
+			\item Small error analysis
 		\end{itemize}
-		\item Review of the main loop of the code, with the most important formulas
 	\end{itemize}
 
 In the results:

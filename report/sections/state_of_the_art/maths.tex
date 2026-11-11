@@ -1,6 +1,6 @@
 \subsubsection{Mathematical formalisation}
 
-The approximation realized here is a splitting of the operator of the momentum conservation equation \autoref{eq:momentum-conservation}. It is split into two sub-problems, which are \textit{(i)} the advection of the velocity field, and \textit{(ii)} the application of the forces on this field. 
+The approximation realized in this method is a splitting of the operator of the momentum conservation equation \autoref{eq:momentum-conservation}. It is split into two sub-problems, which are \textit{(i)} the advection of the velocity field, and \textit{(ii)} the application of the forces on this field. 
 
 Indeed, the momentum conservation equation can be written as
 \begin{equation*}
@@ -26,7 +26,7 @@ one after the other over a time interval $\Delta t$, with $\vect u_A$ the soluti
 \begin{equation*}
 	\vect u (\Delta t) \approx \e^{\Delta t \symcal B} \e^{\Delta t \symcal A} \vect u_0.
 \end{equation*}
-This is a first-order approximation, which is particularly useful when finding the solution to \autoref{eq:advection-op} and \autoref{eq:forces-op} is possible, but solving directly the full equation is not.
+This is a first-order approximation, which is particularly useful when finding the solutions of \autoref{eq:advection-op} and \autoref{eq:forces-op} is possible, but solving directly the full equation is not.
 
 Moreover, by definition of the material derivative, \autoref{eq:advection-op} can be rewritten as
 \begin{equation*}

@@ -1,10 +1,5 @@
 \section{State of the Art}
 
-\begin{todon}
-Small intro to the section, including equations that are solved.\\
-Try to introduce the notations used also.
-\end{todon}
-
 The present study is concerned with the simulation of incompressible Newtonian fluids. As such, the relevant physical equations are the incompressible Navier-Stokes equations, which are
 \begin{align}
 	\Div \vect u &= 0, \\
@@ -12,7 +7,7 @@ The present study is concerned with the simulation of incompressible Newtonian f
 \end{align}
 with $\vect u$ the velocity of the fluid, $\rho$ its density, $t$ the time, $\vect g$ the gravitational acceleration, and $p$ the pressure.
 
-In the sections that follow, the motivation for the PFEM--2 method will be explained by comparing it to other CFD methods. Then, the method itself will be explained.
+In the sections that follow, the motivation for the PFEM--2 method will be explained by comparing it to other CFD methods. Then, the method itself will be explained. Finally, implementation details will be discussed.
 
 \input{sections/state_of_the_art/motivation.tex}
 
@@ -20,15 +15,20 @@ In the sections that follow, the motivation for the PFEM--2 method will be expla
 
 The PFEM--2 method is a semi-Lagrangian algorithm. As such, it consists in five steps at each iteration, which are
 \begin{itemize}
-	\item the application of the forces on the velocity field on the mesh,
-	\item the transfer of the data from the mesh to the particles,
 	\item the advection of the particles (here with the \textit{X-IVS} algorithm),
-	\item the transfer of the particle data back to the mesh,
+	\item the transfer of the particle data onto the mesh,
+	\item the application of the forces on the velocity field on the mesh,
+	\item the transfer of the data from the mesh back to the particles,
 	\item if needed, the insertion and removal of particles.
 \end{itemize}
 
-The subsequent sections first describe the mathematical approximation realised when splitting the advection from the application of forces. Then, each of these steps is described, with the particular implementation in the present case of the PFEM--2 method.
+The subsequent sections first describe the mathematical approximation realised when splitting the advection from the application of forces. Then, each step above is described, with the particular implementation in the present case of the PFEM--2 method.
 
 \input{sections/state_of_the_art/maths.tex}
-\input{sections/state_of_the_art/eulerian_stage.tex}
 \input{sections/state_of_the_art/advection.tex}
+\input{sections/state_of_the_art/projection_on_mesh.tex}
+\input{sections/state_of_the_art/eulerian_stage.tex}
+\input{sections/state_of_the_art/grid_to_particles.tex}
+\input{sections/state_of_the_art/complete_algo.tex}
+
+\subsection{Implementation details}

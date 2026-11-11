@@ -1,0 +1,33 @@
+\subsubsection{Projection on the mesh}
+
+Once these new positions $\vect x_p^{n+1}$ of particles have been computed, it is needed to retrieve the velocities $\vect u^{n}_p$ on the mesh. Let us consider the global square error $E_g$ such that
+\begin{equation*}
+	E_g = \frac12 \sum_{p = 1}^P \left( \phi_p - \sum_{j = 1}^J \phi_j N_j(\vect x_p) \right)^2,
+\end{equation*}
+with $P$ the total number of particles, $J$ the total number of nodes, $\phi_p$ a scalar particle state, $\phi_j$ a scalar nodal state, and $N_j(\vect x_p)$ the shape function associated to node $j$ \cite{gimenezEnlargingTimestepsSolving2015}. Note that such formulation is general, as a vector can be expressed as its $n$ components.
+
+Minimizing this error with respect to $\phi_j$ gives a linear system of the form
+\begin{equation}
+	\mat M \mat \phi = \mat t \label{eq:glsc}
+\end{equation}
+with
+\begin{align*}
+	\mat M_{ij} &= \sum_{p = 1}^P N_i (\vect x_p) N_j (\vect x_p), & \mat t_i = \sum_{p = 1}^P N_i (\vect x_p) \phi_p,
+\end{align*}
+and with $\mat \phi$ the vector of unknown nodal values. This is called the \textit{Global Least Squares Consistent} (GLSC) method.
+
+As to simply the implementation of this, the $\mat M$ matrix is lumped, and as $\sum_j N_j (\vect x_p) = 1$, one finds the lumped matrix $\mat{\tilde M}$
+\begin{align*}
+	\mat{\tilde M}_{ij, i = j} &= \sum_{p = 1}^P N_i(\vect x_p), & \mat{\tilde M}_{ij, i \ne j} = 0.
+\end{align*}
+From this, an analytical solution can be obtained for \autoref{eq:glsc}, giving
+\begin{equation*}
+	\phi_i = \frac{\sum_{p = 1}^P N_i (\vect x_p) \phi_p}{\sum_{p = 1}^P N_i(\vect x_p)}.
+\end{equation*}
+This is the \textit{Global Least Squares Lumped} (GLSL) method \cite{gimenezEnlargingTimestepsSolving2015}.
+
+Applying this method to the advected velocity field thus gives
+\begin{equation*}
+	\mat{\hat u}_i^{n + 1} = \frac{\sum_{p = 1}^P N_i (\vect x_p^{n + 1}) \vect u^n_p}{\sum_{p = 1}^P N_i(\vect x_p^{n + 1})},
+\end{equation*}
+with $\mat{\hat u}_i^{n + 1}$ the projected value of the velocity at node $i$.

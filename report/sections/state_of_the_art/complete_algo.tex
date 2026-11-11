@@ -1,0 +1,54 @@
+\subsubsection{Complete algorithm}
+
+The complete algorithm is detailed in Alg.~\ref{alg:complete-alg}. Given that the velocity is initialized at zero, the first time-step can directly start at the Eulerian stage.
+
+While the main steps of this algorithm have been detailed, many aspects have not been exposed. The geometric computations necessary to express $\vect x_p$ in the coordinate system of isoparametric elements were not explained, nor where the ones needed for the interpolation of $\vect u_m$ at $\vect x_p$. It is assumed that the reader is able to do so themselves. Moreover, the extraction of data mentionned in the algorithm is dependent on the user's needs, hence it cannot be detailed here. The addition and removal of particles, as well as the adaption of the time-step duration, will be discussed in the following section.
+
+\begin{algorithm}[p]
+	\caption{The PFEM--2 algorithm for linear triangular elements, as implemented here. $t$ is the current simulation time, and $t_{\max}$ the user-chosen simulation duration.}
+	\label{alg:complete-alg}
+	\begin{algorithmic}[1]
+		\State Initialize $\vect u_p$ and $\mat u$ to zero
+		\State $n \gets 0$
+		\While{$t < t_{\max}$}
+			\State $\Delta t_i \gets 0.1 \min_e \frac{h_e}{\nm{\vect u^n_e}}$ \Comment{Advection}
+			\ForAll{particles $p$}
+				\State $k \gets 0$
+				\State $\vect x_p^k \gets \vect x_p^n$
+				\While{$k < \Delta t / \Delta t_i$}
+					\State $\vect u_m (\vect x_p^k)$ is determined by interpolation \Comment{Uses the mesh values}
+					\State $\vect x_p^{k + 1} = \vect x_p^k + \vect u_m (\vect x_p^k) \Delta t_i$
+					\State $k \gets k + 1$
+				\EndWhile
+				\State $x_p^{n + 1} \gets x_p^k$
+			\EndFor
+			\State
+			\ForAll{nodes $i$} \Comment{Projection on the mesh}
+				\State $\mat{\hat u}_i^{n + 1} = \frac{\sum_{p = 1}^P N_i (\vect x_p^{n + 1}) \vect u_p^n}{\sum_{p = 1}^P N_i (\vect x_p^{n + 1})}$
+			\EndFor
+			\State
+			\State Creation and deletion of particles
+			\State Extraction of data
+			\State Adaptation of the time-step $\Delta t$
+			\State
+			\State $\mat{u}_k \gets \mat{\hat u}^{n + 1}$ \Comment{Eulerian stage}
+			\State $\varepsilon_k \gets +\infty$
+			\State $k \gets 0$
+			\While{$\varepsilon_k > \varepsilon$}
+				\State Compute matrices $\mat A_k$, $\mat b_k$
+				\State Solve $\mat A_k \mat q_{k + 1} = \mat b_k$
+				\State $k \gets k + 1$
+				\State $\varepsilon_k = \nm{\mat u_{k} - \mat u_{k - 1}} / \nm{\mat u_k}$
+			\EndWhile
+			\State $\mat u^{n + 1} \gets \mat u_k$
+			\State
+			\ForAll{particles $p$} \Comment{Mesh to particles}
+				\State $\vect u_p^{n + 1} = \vect u_p^n + \mat N_{\vect u}(\vect x_p^{n + 1})(\mat u^{n + 1} - \mat{\hat u}^{n + 1})$
+			\EndFor
+			\State
+			\State $t \gets t + \Delta t$
+			\State $n \gets n + 1$
+		\EndWhile
+	\end{algorithmic}
+\end{algorithm}
+

@@ -1,0 +1,11 @@
+\subsubsection{Mesh to particles}
+
+Once the new values of the velocity have been obtained, it is needed to pass them from the mesh to the mesh to the particles, as those values have to be advected. Let $\vect u_m^{n + 1} (\vect x_p^{n + 1})$ the value of the velocity on the mesh at iteration $n + 1$, interpolated at $\vect x_p^{n + 1}$ using the shape functions.
+
+To reduce numerical diffusion, the values of the velocity stored in the particles is not overwritten with the mesh values \cite{gimenezEnlargingTimestepsSolving2015}. Instead, only the variation of the velocity value computed during the Eulerian stage is added to the particle, giving
+\begin{equation*}
+	\vect u_p^{n + 1} = \vect u_p^n + \mat N_{\vect u}(\vect x_p^{n + 1}) (\mat u^{n + 1} - \mat{\hat u}^{n + 1}).
+\end{equation*}
+Note that if $\vect u_p^n$ is not stored in the same coordinate system as $\mat N_{\vect u}$ and $\mat u^n$, a rotation operation must be added. The vector $\vect x_p$ must moreover be expressed in the coordinate system of the element in which the particle is, to be able to compute $\mat N_{\vect u} (\vect x_p^{n + 1})$.
+
+Finally, one can apply the update $n \gets n + 1$, starting a new iteration of the algorithm.

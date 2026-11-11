@@ -15,14 +15,14 @@ which is then equivalent to
 \begin{equation*}
 	\vect x^{n + 1}_p = \vect x_p^n + \Delta t \vect u^n (\vect x_p^n),
 \end{equation*}
-with $\vect x_p^n$ and $\vect u_p^n$ the position and velocity of particle $p$ at iteration $n$, and $\Delta t$ the duration of a time step.
+with $\vect x_p^n$ and $\vect u_p^n$ the position and velocity of particle $p$ at iteration $n$, and $\Delta t$ the duration of a time-step.
 
 While this is computationally cheap and heavily parallelisable, such integration method is far from the exact solution, which is
 \begin{equation}
 	\vect x_p^{n + 1} = \vect x_p^n + \int_{t}^{t + \Delta t} \vect u^\tau (\vect x_p^\tau) \ud \tau.
 	\label{eq:state-advect-exact}
 \end{equation}
-Then, it becomes clear that \autoref{eq:state-advect-euler-int} approximates well \autoref{eq:state-advect-exact} only if $\Delta t$ is small. This limits the size of the time step used heavily, which is computationally expensive, as the Eulerian part of the computation has to be realised at each iteration. \todo[inline]{search on CFL < 1 and formulate here why we impose that. Garbage results or instability?}
+Then, it becomes clear that \autoref{eq:state-advect-euler-int} approximates well \autoref{eq:state-advect-exact} only if $\Delta t$ is small. This limits the size of the time-step used heavily, which is computationally expensive, as the Eulerian part of the computation has to be realised at each iteration. \todo[inline]{search on CFL < 1 and formulate here why we impose that. Garbage results or instability?}
 
 An alternative to forward Euler schemes is implicit schemes. The most common ones can be written in the form\tref
 \begin{equation*}
@@ -37,5 +37,5 @@ To solve these problems, Idelhson et al.\ have proposed an approximation of \aut
 \end{equation}
 The authors named this integration \textit{X-IVS}, for \textit{Explicit Integration following the Velocity Streamlines}. Note that at steady-state, \autoref{eq:state-xivs} is equivalent to \autoref{eq:state-advect-exact}. The detailed implementation of this advection algorithm is detailed in \todo{sec ref}.
 
-This numerical method is designed to allow for much larger CFL conditions, which then allows for a much better parallelisation. Indeed, while the advection of each particle is independent from the other ones, the Eulerian part on the grid is not. Thus, a better speed-up can be obtained when increasing the number of threads by having to solve the finite element part less, meaning that large time steps are desirable.
+This numerical method is designed to allow for much larger CFL conditions, which then allows for a much better parallelisation. Indeed, while the advection of each particle is independent from the other ones, the Eulerian part on the grid is not. Thus, a better speed-up can be obtained when increasing the number of threads by having to solve the finite element part less, meaning that large time-steps are desirable.
 
