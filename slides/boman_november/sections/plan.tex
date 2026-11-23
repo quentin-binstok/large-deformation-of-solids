@@ -1,0 +1,44 @@
+\section{Plan}
+
+% \subsection{Analyses prévues}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	Ce sont des analyses d'erreur par rapport à PFEM3D. Les erreurs choisies sont les mêmes que celles de Thibaud.
+
+	Les paramètres d'intérêt sont
+	\begin{itemize}
+		\item la CFL,
+		\item la taille caractéristique du mesh,
+		\item nombre de particules.
+	\end{itemize}
+
+	Si le temps le permet, d'autres paramètres peuvent être intéressants
+	\begin{itemize}
+		\item la CFL intermédiaire utilisée pour l'advection,
+		\item étudier la possibilité d'une autre méthode de calcul pour l'intégrale.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	Une étude mathématique de l'erreur induite par les différentes étapes de l'algorithme peut être intéressante.
+
+	Ensuite, interpréter les résultats sur cette base fait sens. En autre, voir si l'erreur $O(\Delta t)$ du splitting peut être observée serait intéressant. De plus, d'autres étapes ont sûrement une erreur du même ordre.
+
+	L'influence de la taille caractéristique du mesh sur l'erreur est probablement quadratique, vu que l'information stockée décroît alors quadratiquement quand $h$ augmente.
+\end{frame}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	Les études numériques suivantes sont donc prévues
+	\begin{itemize}
+		\item une matrice de simulations à CFL et nombre de particules variables,
+		\item des simulations à $h$ variable, avec la CFL et le nombre de particules par cell variables.
+	\end{itemize}
+
+	La matrice de simulations servirait à étudier l'impact de la CFL, et du nombre de particules, permettant des liens avec l'analyse mathématique.
+\end{frame}

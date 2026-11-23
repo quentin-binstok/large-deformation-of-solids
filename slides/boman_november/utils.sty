@@ -1,0 +1,155 @@
+\ProvidesExplPackage{naepho_utils}{2026-10-20}{0.1}{naepho's utils!}
+ 
+%%%%%%%%%%%%%%%%%%%%%%%%
+% Packages
+%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Maths & technical stuff
+\RequirePackage{mathtools} % amsmath fixed
+\RequirePackage{siunitx} % \num, \unit, \qty
+\RequirePackage{amsthm} % \theoremstyle
+
+% special envs
+\RequirePackage{verbatim} % \begin{verbatim}
+\RequirePackage{listings} % \begin{lstlisting} or \lstinputlisting{file}
+\RequirePackage{minted} % \begin{minted}{lang}
+\RequirePackage{algorithm} % /begin{algorithm}
+\RequirePackage{algpseudocode} % \begin{algorithmic}
+
+% tables
+\RequirePackage{booktabs} % toprule, midrule, etc
+\RequirePackage{multirow} % multirow
+\RequirePackage{longtable} % \begin{longtable}
+\RequirePackage{array} % column type m, b, >{} <{}
+
+% figures, images
+\RequirePackage{graphicx} % \includegraphics
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+% \usepackage[margin=1in]{geometry}
+
+% language & fonts
+\RequirePackage{polyglossia} % internationalisation
+% \RequirePackage[
+% 	math-style=ISO,
+% 	warnings-off={mathtools-colon, mathtools-overbracket},
+% ]{unicode-math} % math font
+% \RequirePackage{newcomputermodern} % font
+\RequirePackage{xcolor} % \color, \textcolor, \mathcolor
+
+% misc
+\RequirePackage{makeidx} % \printindex, \index{key@entry}
+\RequirePackage{hyperref} % links
+\RequirePackage{fancyhdr}
+\RequirePackage{extramarks}
+\RequirePackage{tcolorbox}
+
+%%%%%%%%%%%%%%%%%%%%%%%%
+% Package config
+%%%%%%%%%%%%%%%%%%%%%%%%
+
+% fancy style
+% \pagestyle{fancy}
+
+% index
+\makeindex
+
+% math font
+% \setmathfont{NewCMMath-Book}
+
+% config for listings
+\lstset{
+	numbers=left,
+	basicstyle=\ttfamily,
+	commentstyle=\color{gray},
+	keywordstyle=\itshape,
+	breaklines,
+	prebreak=\textrightarrow,
+	texcl
+}
+
+% tikz
+% \usetikzlibrary{external}
+% \tikzexternalize
+
+%%%%%%%%%%%%%%%%%%%%%%%%
+% Environments
+%%%%%%%%%%%%%%%%%%%%%%%%
+
+\theoremstyle{definition}
+\newtheorem{ththeorem}{Theorem}
+\newtheorem{thdefinition}{Definition}
+\newtheorem{thaxiom}{Axiom}
+
+\theoremstyle{plain}
+\newtheorem{thlemma}{Lemma}
+\newtheorem{thcorollary}{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{thremark}{Remark}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%
+% Symbols etc
+%%%%%%%%%%%%%%%%%%%%%%%%
+
+% symbols
+\ProvideDocumentCommand{\eps}{}{\varepsilon}
+
+% constants
+\ProvideDocumentCommand{\e}{}{\symrm{e}}
+\ProvideDocumentCommand{\im}{}{\symrm{i}}
+\ProvideDocumentCommand{\cpi}{}{\symrm{\pi}}
+
+% delimiters
+\DeclarePairedDelimiter{\set}{\{}{\}}
+\DeclarePairedDelimiter\nm{\lVert}{\rVert}
+
+% operators etc
+\ProvideDocumentCommand{\ud}{}{\,\symrm{d}}
+\ProvideDocumentCommand{\grad}{}{\nabla}
+\ProvideDocumentCommand{\Div}{}{\nabla \cdot}
+\ProvideDocumentCommand{\lap}{}{\symrm \Delta}
+\ProvideDocumentCommand{\trans}{}{^{\symrm T}}
+
+% sets
+\ProvideDocumentCommand{\R}{}{\symbb R}
+\ProvideDocumentCommand{\N}{}{\symbb N}
+\ProvideDocumentCommand{\C}{}{\symbb C}
+\ProvideDocumentCommand{\Q}{}{\symbb Q}
+
+% derivatives
+\ProvideDocumentCommand{\dv}{mm}{\frac{d #1}{d #2}}
+\ProvideDocumentCommand{\Dv}{mm}{\frac{D #1}{D #2}}
+\ProvideDocumentCommand{\dvx}{m}{\dv{#1}{x}}
+\ProvideDocumentCommand{\dvt}{m}{\dv{#1}{t}}
+\ProvideDocumentCommand{\pdv}{omm}{
+	\IfValueTF{#1} {
+		\frac{\partial #2^#1}{\partial^#1 #3}
+	}{
+	\frac{\partial #2}{\partial #3}
+	}
+}
+
+\ProvideDocumentCommand{\dpdv}{omm}{
+	\IfValueTF{#1} {
+		\dfrac{\partial #2^#1}{\partial^#1 #3}
+	}{
+	\dfrac{\partial #2}{\partial #3}
+	}
+}
+
+% readability
+\ProvideDocumentCommand{\vect}{}{\symbf}
+\ProvideDocumentCommand{\ten}{}{\symbf}
+\ProvideDocumentCommand{\mat}{}{\symrm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%
+% Macros and misc
+%%%%%%%%%%%%%%%%%%%%%%%%
+
+\ProvideDocumentCommand{\ntitle}{m}{
+	\begin{center}
+		\LARGE \textbf{#1}
+	\end{center}
+}

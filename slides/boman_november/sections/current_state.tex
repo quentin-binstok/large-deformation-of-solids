@@ -1,0 +1,95 @@
+\section{État actuel}
+
+\subsection{État de l'art}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	La méthode telle qu'elle est dans le code est écrite. Cela inclut
+	\begin{itemize}
+		\item formalisation mathématique du splitting,
+		\item l'advection des particules (X-IVS),
+		\item la FEM, dont forme faible,
+		\item l'interaction grille-particules.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+	
+	La formalisation du splitting ne se trouve ni dans la publication d'Idelhson et al., ni dans le mémoire de Simon Février, ni dans le rapport de Thibaud. Cependant, il s'agit d'un résultat classique: un splitting de Lie-Trotter-Kato.
+
+	Un résultat intéressant lié à cela est que l'erreur due à ce splitting est d'ordre $O(\Delta t)$.
+\end{frame}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	Il reste des choses à inclure. Au minimum, il manque
+	\begin{itemize}
+		\item la motivation pour la méthode,
+		\item la gestion des particules,
+		\item l'évolution du time-step,
+		\item une petite discussion de choix alternatifs possibles.
+	\end{itemize}
+\end{frame}
+
+\subsection{Simulations}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	Les simulations PFEM--2 et PFEM3D tournent sur NIC6.
+
+	PFEM3D fut compliqué à setup: les scripts d'installation doivent être modifiés à la main (emplacement fichiers cmake), et une librairie a dû être installée à la main (starpu).
+
+	Un cas de référence tourne: $\Delta t = \qty{0.00125}{s}$, $h = \qty{1e-2}{m}$, vitesse exportée pour les lignes $x = 0.5$ (comp $v$) et $y = 0.5$  (comp $u$). $Re = 1000$.
+
+	Les paramètres solveur ont été choisi un peu au hasard, ne sachant pas à quoi ils se réfèrent.
+\end{frame}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	Des valeurs d'erreur préliminaires ont été obtenues, avec $h = \qty{1e-2}{m}$ et $\Delta t = \qty{8e-3}{s}$, pour une CFL de $0.8$. Les valeurs obtenues sont
+	\begin{align*}
+		&E_1(u) = 7.75\% &E_1(v) = 7.43\% \\
+		&E_1(u') = 11.2\% &E_1(v') = 11.8\%,
+	\end{align*}
+	ce qui est inférieur à ce que Thibaud a obtenu pour une CFL similaire.
+
+	Cela peut venir du fait que $h$ est plus petit ici, et donc $\Delta t$ aussi, réduisant globalement l'erreur.
+\end{frame}
+
+\begin{frame}{\insertsectionhead}
+	\framesubtitle{\insertsubsectionhead}
+
+	\begin{minipage}{0.5\paperwidth}
+	On remarque que l'advection compte pour la majorité du temps de calcul, avec la FEM en deuxième place. L'advection prend donc une moins grande partie du temps total à plus petite CFL.
+	\end{minipage}
+
+	% Preamble: \pgfplotsset{width=7cm,compat=1.18}
+	\begin{flushright}
+	\vspace*{-2cm}
+	\begin{minipage}[s]{0.4\paperwidth}
+	\ref{leg}
+	\begin{tikzpicture}
+		\begin{axis}[ybar stacked, xmin=-0.5, xmax=0.5, width=0.25\paperwidth, height=0.7\paperheight,
+		legend to name=leg]
+		\addplot coordinates {
+		    (0,14.15) 
+		};
+		\addlegendentry{femfluid};
+		\addplot coordinates {(0,3.1191)};
+		\addlegendentry{correction};
+		\addplot coordinates {(0,75.4667)};
+		\addlegendentry{XIVS};
+		\addplot coordinates {(0,3.8683)};
+		\addlegendentry{particles};
+		\addplot coordinates {(0,1.6249)};
+		\addlegendentry{extractor};
+		\end{axis}
+	\end{tikzpicture}
+	\end{minipage}
+	\end{flushright}
+\end{frame}

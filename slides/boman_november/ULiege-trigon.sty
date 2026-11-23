@@ -1,0 +1,192 @@
+%% =============================================================================
+%%
+%%    Package providing ULiège customizations to the Trigon theme for beamer
+%%
+%%    Authors     : T. LAMBERT <t.lambert@uliege.be>
+%%    Filename    : ULiege-trigon
+%%    Description : Color Palette of ULiège
+%%    Version     : 1.1.0 (27/10/2021)
+%%
+%% ----------------------------------------------------------------------------
+%%
+%% Notes:
+%% - This package requires ULiege-colors to be present in the latex path.
+%% - This package does not conflict with any of the various trigon options.
+%%
+%% LaTeX Project Public License v1.3+
+%% This work may be distributed and/or modified under the conditions of the
+%% LaTeX Project Public License, either version 1.3 of this license or (at your
+%% option) any later version.
+%% http://www.latex-project.org/lppl.txt
+%% This work has the LPPL maintenance status `maintained'.
+%% =============================================================================
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ULiege-trigon}
+[2021/10/27 v1.1.0 ULiege customization for Trigon theme]
+
+
+%% -----------------------------------------------------------------------------
+%%                              REQUIRED PACKAGES
+%% -----------------------------------------------------------------------------
+\RequirePackage{pgfopts}
+
+% Load ULiege color palette
+\RequirePackage{ULiege-colors}
+
+
+%% -----------------------------------------------------------------------------
+%%                                    OPTIONS
+%% -----------------------------------------------------------------------------
+
+% Faculty colors
+\pgfkeys{
+  /ULiegetrigon/faculty/.cd,
+    .is choice,
+    uliege/.code=\ULiegetrigon@faculty@uliege,
+    ssoc/.code=\ULiegetrigon@faculty@ssoc,
+    apps/.code=\ULiegetrigon@faculty@apps,
+    med/.code=\ULiegetrigon@faculty@med,
+    agro/.code=\ULiegetrigon@faculty@agro,
+    gemb/.code=\ULiegetrigon@faculty@gemb,
+    psy/.code=\ULiegetrigon@faculty@psy,
+    phi/.code=\ULiegetrigon@faculty@phi,
+    sci/.code=\ULiegetrigon@faculty@sci,
+    vet/.code=\ULiegetrigon@faculty@vet,
+    law/.code=\ULiegetrigon@faculty@law,
+    hec/.code=\ULiegetrigon@faculty@hec,
+    arch/.code=\ULiegetrigon@faculty@arch
+}
+
+% Logo on normal slide
+\pgfkeys{
+  /ULiegetrigon/slidelogo/.cd,
+    .is choice,
+    none/.code=\smalllogo{},
+    uliege/.code=\smalllogo{images/logos/uliege_small.pdf},
+    fac/.code= \smalllogo{images/logos/\facsmalllogo_small.pdf}
+}
+
+% Logo on titleslide
+\pgfkeys{
+  /ULiegetrigon/titlelogo/.cd,
+    .is choice,
+    none/.code=\biglogo{},
+    uliege/.code=\biglogo{images/logos/uliege_uliege.pdf},
+    fac/.code= \biglogo{images/logos/uliege_\facbiglogo.pdf}
+}
+
+% Defaults
+\newcommand{\ULiegetrigon@setdefaults}{
+  \pgfkeys{/ULiegetrigon/.cd,
+   faculty=uliege,
+   slidelogo=none,
+   titlelogo=uliege
+  }
+}
+
+% Initialize faclogos
+\def\facbiglogo{uliege}
+\def\facsmalllogo{uliege}
+
+%% -----------------------------------------------------------------------------
+%%                             FACULTY COLOR PALETTES
+%% -----------------------------------------------------------------------------
+\newcommand{\ULiegetrigon@faculty@uliege}{
+  \colorlet{tPrim}{ulgBlueGreen}
+  \colorlet{tSec}{ulgBlueGreenLight}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{uliege}
+  \def\facsmalllogo{uliege}
+}
+\newcommand{\ULiegetrigon@faculty@ssoc}{
+  \colorlet{tPrim}{ulgYellow}
+  \colorlet{tSec}{ulgYellowOrange}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{ssoc}
+  \def\facsmalllogo{ssoc}
+}
+\newcommand{\ULiegetrigon@faculty@apps}{
+  \colorlet{tPrim}{ulgOrange}
+  \colorlet{tSec}{ulgYellowOrange}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{apps}
+  \def\facsmalllogo{uliege}
+}
+\newcommand{\ULiegetrigon@faculty@med}{
+  \colorlet{tPrim}{ulgRed}
+  \definecolor{ulgRedDark}{HTML}{940104}
+  \colorlet{tSec}{ulgRedDark}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{med}
+  \def\facsmalllogo{med}
+}
+\newcommand{\ULiegetrigon@faculty@agro}{
+  \colorlet{tPrim}{ulgGreenPale}
+  \colorlet{tSec}{ulgGreenLight}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{gemb}
+  \def\facsmalllogo{gemb}
+}
+\newcommand{\ULiegetrigon@faculty@gemb}{
+  \colorlet{tPrim}{ulgGreenLight}
+  \colorlet{tSec}{ulgGreenPale}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{gemb}
+  \def\facsmalllogo{gemb}
+}
+\newcommand{\ULiegetrigon@faculty@psy}{
+  \colorlet{tPrim}{ulgGreen}
+  \colorlet{tSec}{ulgGreenLight}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{psy}
+  \def\facsmalllogo{uliege}
+}
+\newcommand{\ULiegetrigon@faculty@phi}{
+  \colorlet{tPrim}{ulgGreenDark}
+  \colorlet{tSec}{ulgGreen}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{phi}
+  \def\facsmalllogo{phi}
+}
+\newcommand{\ULiegetrigon@faculty@sci}{
+  \colorlet{tPrim}{ulgBlueLight}
+  \colorlet{tSec}{ulgBlue}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{sci}
+  \def\facsmalllogo{uliege}
+}
+\newcommand{\ULiegetrigon@faculty@vet}{
+  \colorlet{tPrim}{ulgBlueViolet}
+  \colorlet{tSec}{ulgLavander}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{vet}
+  \def\facsmalllogo{vet}
+}
+\newcommand{\ULiegetrigon@faculty@law}{
+  \colorlet{tPrim}{ulgViolet}
+  \colorlet{tSec}{ulgPurple}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{law}
+  \def\facsmalllogo{law}
+}
+\newcommand{\ULiegetrigon@faculty@hec}{
+  \colorlet{tPrim}{ulgGrey}
+  \colorlet{tSec}{ulgGreyLight}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{hec}
+  \def\facsmalllogo{hec}
+}
+\newcommand{\ULiegetrigon@faculty@arch}{
+  \colorlet{tPrim}{ulgGreyLight}
+  \colorlet{tSec}{ulgGrey}
+  \colorlet{tTheme}{tPrim}
+  \def\facbiglogo{arch}
+  \def\facsmalllogo{uliege}
+}
+
+\colorlet{tAccent}{ulgRed} % Same accent color for everything
+
+\ProcessOptionsBeamer
+\ULiegetrigon@setdefaults
+\ProcessPgfPackageOptions{/ULiegetrigon}

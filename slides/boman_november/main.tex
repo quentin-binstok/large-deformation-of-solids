@@ -1,0 +1,55 @@
+\documentclass[aspectratio=169]{beamer}
+
+% Document metadata
+\title{PFEM--2}
+\subtitle{État actuel et perspectives}
+\author[QB]{Quentin Binstok}
+\institute{Univeristy of Liège}
+\date{\today}
+
+% Image for the title page (use includegraphics option to properly size/place it)
+\titlegraphic{\includegraphics[height=1.1\paperheight]{images/final_time_mesh_crop.png}}
+
+
+% Define logos to use (comment if no logo)
+% \biglogo{trigon_full.pdf} % Used on titlepage only
+% \smalllogo{trigon_small.pdf} % Used on top right corner of regular frames
+
+% ------ If you want to change the theme default colors, do it here ------
+%\definecolor{tPrim}{HTML}{00843B}   % Green
+%\definecolor{tSec}{HTML}{289B38}    % Green light
+%\definecolor{tAccent}{HTML}{F07F3C} % Orange
+
+% ------ Packages and definitions used for this demo. Can be removed ------
+\usepackage{utils}
+\setdefaultlanguage{french}
+\usetheme[sectionstyle=style2, titlestyle=style2]{trigon}
+\usepackage{ULiege-colors}
+\usepackage[faculty=apps,titlelogo=fac,slidelogo=fac]{ULiege-trigon}
+
+%==============================================================================
+%                               BEGIN DOCUMENT
+%==============================================================================
+\begin{document}
+
+\titleframe
+
+\begin{frame}{Overview}
+  \setbeamertemplate{section in toc}[sections numbered]
+  \tableofcontents
+\end{frame}
+
+\include{sections/current_state}
+\include{sections/plan}
+
+\section{Autres détails}
+
+\begin{frame}{\insertsectionhead}
+  \begin{itemize}
+    \item Doctorat
+    \item Template de slides
+    \item Si possible, un bureau au Q2 ?
+  \end{itemize}
+\end{frame}
+
+\end{document}
