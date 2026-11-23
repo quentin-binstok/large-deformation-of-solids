@@ -1,6 +1,9 @@
-.PHONY: all report
+.PHONY: all report slides
 
-all: report
+all: report slides
 
 report:
 	$(MAKE) -C report
+
+slides:
+	$(MAKE) -C slides
