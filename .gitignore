@@ -7,3 +7,4 @@ archives/
 *.nav
 *.snm
 *.vrb
+__pycache__
