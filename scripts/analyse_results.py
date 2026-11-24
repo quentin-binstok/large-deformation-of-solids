@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Error measures for the statepoint extractor output.
+"""Error and timing measures for the statepoint extractor output.
 
 The statepoint extractor (src/common/extractors/extractor_statepoint.cpp)
 writes two comma separated files:
@@ -18,16 +18,24 @@ is the relative error ||f - f_ref||_n / ||f_ref||_n.
 The reference is provided as a two column file (abscissa, value) through
 REFERENCE_LOADERS.  Adding another code means writing a function that returns
 a Profile1D and registering it in that dictionary.
+
+The wall-clock timing report written next to the results
+
+    timing_report.csv    level, label, time_s, percent
+
+is read by :func:`load_timing_report`, which returns the total run time and
+its per-section breakdown.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Sequence
 
 import numpy as np
 
@@ -243,8 +251,8 @@ def load_simulation_profile(
     """Load a simulation profile for one component in one call."""
     points = load_statepoint_points(points_file)
     if dim is None:
-        dim = points.shape[1]
-    elif dim != points.shape[1]:
+        dim = int(points.shape[1])
+    if dim != points.shape[1]:
         raise ValueError(
             f"dimension {dim} does not match the {points.shape[1]}D points file"
         )
@@ -324,6 +332,53 @@ REFERENCE_LOADERS: dict[str, Callable[[Path], Profile1D]] = {
 #     return Profile1D(s=s, values=values)
 #
 # REFERENCE_LOADERS["mycode"] = load_reference_mycode
+
+
+@dataclass(frozen=True)
+class TimingReport:
+    """Wall-clock timings read from a ``timing_report.csv`` file.
+
+    Attributes
+    ----------
+    total:
+        Time of the root (level 0) entry, i.e. the whole run.
+    components:
+        Time of every labelled section (level 1 and deeper), keyed by label.
+    """
+
+    total: float
+    components: dict[str, float]
+
+
+def load_timing_report(path: Path) -> TimingReport:
+    """Read a ``timing_report.csv`` file.
+
+    The file contains the columns ``level, label, time_s, percent``.  The level
+    0 row is the total run time; the remaining rows break it down by label.
+    """
+    total: float | None = None
+    components: dict[str, float] = {}
+    with path.open(newline="") as handle:
+        reader = csv.DictReader(handle, skipinitialspace=True)
+        for row in reader:
+            if not row or row.get("label") is None:
+                continue
+            level = int(row["level"])
+            label = row["label"].strip()
+            time_s = float(row["time_s"])
+            if level == 0:
+                if total is None:
+                    total = time_s
+            else:
+                components[label] = time_s
+    if total is None:
+        raise ValueError(f"no level 0 entry in timing report: {path}")
+    return TimingReport(total=total, components=components)
+
+
+def load_total_time(path: Path) -> float:
+    """Return only the total wall-clock time of a ``timing_report.csv``."""
+    return load_timing_report(path).total
 
 
 def derivative(profile: Profile1D) -> Profile1D:
@@ -409,10 +464,10 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "examples:\n"
-            "  statepoint_errors.py results/table_velocity.txt "
+            "  analyse_results.py results/table_velocity.txt "
             "results/table_velocity_points.txt \\\n"
             "      --reference u=ref_u.csv --reference v=ref_v.csv -n 2\n"
-            "  statepoint_errors.py data.txt points.txt --components u "
+            "  analyse_results.py data.txt points.txt --components u "
             "--reference u=ref_u.csv --output json\n"
         ),
     )
@@ -572,11 +627,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         points = align_points_to_data(points, velocity.shape[1], args.sim_points)
         time_used, velocity_at_t = select_time(times, velocity, args.time)
         lines = build_lines(args, dim)
-        loader = REFERENCE_LOADERS[args.reference_format]
         errors = {}
         for component in args.components:
             simulation = extract_profile(points, velocity_at_t, lines[component])
-            reference = loader(references[component], time_used)
+            if args.reference_format == "pfem3":
+                reference = load_reference_pfem3d(references[component], time_used)
+            else:
+                reference = load_reference_csv(references[component])
             errors[component] = compute_error_measures(
                 reference, simulation, args.norm_order
             )

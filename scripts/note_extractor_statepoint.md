@@ -1,6 +1,6 @@
 # Statepoint extractor note
 
-`scripts/python/statepoint_errors.py` compares velocity profiles written by the
+`scripts/analyse_results.py` compares velocity profiles written by the
 statepoint extractor with reference profiles. This note shows how to configure
 the extractor for the usual lid-driven check: `u(y)` at `x = 0.5` and `v(x)` at
 `y = 0.5`.
@@ -126,7 +126,7 @@ Reference files are two columns `s, value`: `y, u` for the u profile and
 `x, v` for the v profile.
 
 ```sh
-python scripts/python/statepoint_errors.py \
+python scripts/analyse_results.py \
     results/table_velocity.txt results/table_velocity_points.txt \
     --reference u=ghia_u.csv --reference v=ghia_v.csv -n 2
 ```
