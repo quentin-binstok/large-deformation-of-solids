@@ -1,41 +1,12 @@
 \subsection{Motivation for the PFEM--2 method}
 
-\begin{todon}
-Possible to add more maths, mainly about the CFL? Right now there's really not much, it's hand-wavy
-\end{todon}
+A wide range of methods exist in Computational Fluid Dynamics (CFD). Some of the most well-known are the Finite Volume Method (FVM), the Discontinuous Galerkin (DG), or the Smoothed-Particle Hydrodynamics (SPH)\tref. While these methods are useful, they each suffer from flaws.
 
-A wide range of methods exist in Computational Fluid Dynamics (CFD). Some of the most well-known are the Finite Volume Method (FVM)\tref, the Discontinuous Galerkin (DG)\tref, or the Smoothed-Particle Hydrodynamics (SPH).\tref While these methods have proved their usefulness, they nontheless each suffer from flaws. The FVM  and DG methods both have difficulties handling flows with dominant advection\tref, due to their Eulerian nature. The SPH method does not have this problem, as it is a Lagrangian method. However, imposing Dirichlet boundary conditions becomes very complex, due to its meshless nature.\tref
+The FVM and DG methods have the advantage of representing advection well, as the local conservation of fluxes is ensured on each element\tref. However, these methods have more difficulties with elliptic problems. This causes difficulties for the incompressible Navier-Stokes equations, as computing the pressure-velocity coupling corresponds to a saddle-point problem. As such, stabilization schemes are needed for these methods, and ill-conditioned matrices are obtained\tref.
 
-Semi-Lagrangian methods have the advantage of being able to represent accurately advection, as the Lagrangian formalism is much better suited for this than the Eulerian one\tref. It also allows to represent the boundary between two fluids in a more natural manner. Moreover, using a mesh or grid allows for an easier handling of boundary conditions than in methods such as SPH. Such methods are also quite fast, as explicit time integration is often used, and the Lagrangian formalism can be parallelised easily, whether it be on CPUs or GPUs\tref. However, a limitation of these methods has been the time integration method used for the advection. Indeed, the most simple way of doing this is to use a forward Euler scheme, meaning to solve
-\begin{equation}
-	\vect x^{n + 1}_p = \vect x^n_p + \int_{t}^{t + \Delta t} \vect u^n (\vect x^n_p) \ud \tau,
-	\label{eq:state-advect-euler-int}
-\end{equation}
-which is then equivalent to
-\begin{equation*}
-	\vect x^{n + 1}_p = \vect x_p^n + \Delta t \vect u^n (\vect x_p^n),
-\end{equation*}
-with $\vect x_p^n$ and $\vect u_p^n$ the position and velocity of particle $p$ at iteration $n$, and $\Delta t$ the duration of a time-step.
+The SPH method also suffers from flaws, as the advection of particles might cause voids in the domain, and the kernel sums are not zeroth-order consistent\tref. Furthermore, the pressure obtained is noisy. Advection is however handled very well.
 
-While this is computationally cheap and heavily parallelisable, such integration method is far from the exact solution, which is
-\begin{equation}
-	\vect x_p^{n + 1} = \vect x_p^n + \int_{t}^{t + \Delta t} \vect u^\tau (\vect x_p^\tau) \ud \tau.
-	\label{eq:state-advect-exact}
-\end{equation}
-Then, it becomes clear that \autoref{eq:state-advect-euler-int} approximates well \autoref{eq:state-advect-exact} only if $\Delta t$ is small. This limits the size of the time-step used heavily, which is computationally expensive, as the Eulerian part of the computation has to be realised at each iteration. \todo[inline]{search on CFL < 1 and formulate here why we impose that. Garbage results or instability?}
+Semi-Lagrangian methods are possibly a solution to those problems. Given that they use particles for the advection, the flows across interfaces are solved precisely\tref. Moreover, as the incompressibility condition can be solved on a grid or mesh, far fewer difficulties are encountered than in other methods.
 
-An alternative to forward Euler schemes is implicit schemes. The most common ones can be written in the form\tref
-\begin{equation*}
-	\vect x^{n + 1}_p = \vect x_p^n + (1 - \theta) \Delta t \vect u^n(\vect x_p^n) + \theta \Delta t \vect u^{n + 1}(\vect x_p^n),
-\end{equation*}
-with $\theta$ a parameter. While these schemes are more stable than the explicit ones, they nonetheless introduce much more complexity. Indeed, as $\vect u^{n + 1}$ is unknown a priori, it is needed to iterate to find the values of $\vect x^{n + 1}$ which satisfy the equation above. These computations are thus much more expensive than explicit ones.
-
-To solve these problems, Idelhson et al.\ have proposed an approximation of \autoref{eq:state-advect-exact} which is more exact than the forward Euler scheme, but stays explicit\tref. Their idea was to integrate following the streamlines at iteration $n$, which gives
-\begin{equation}
-	\vect x_p^{n + 1} = \vect x_p^n + \int_t^{t + \Delta t} \vect u^n(\vect x_p^\tau) \ud \tau.
-	\label{eq:state-xivs}
-\end{equation}
-The authors named this integration \textit{X-IVS}, for \textit{Explicit Integration following the Velocity Streamlines}. Note that at steady-state, \autoref{eq:state-xivs} is equivalent to \autoref{eq:state-advect-exact}. The detailed implementation of this advection algorithm is detailed in \todo{sec ref}.
-
-This numerical method is designed to allow for much larger CFL conditions, which then allows for a much better parallelisation. Indeed, while the advection of each particle is independent from the other ones, the Eulerian part on the grid is not. Thus, a better speed-up can be obtained when increasing the number of threads by having to solve the finite element part less, meaning that large time-steps are desirable.
+This led to the creation of the PFEM method\tref. While it has been extensively validated, its cost remains high, due to the remeshing procedures required. As such, the PFEM--2 algorithm was introduced by Idelsohn et al.\ \cite{idelsohnLargeTimestepExplicit2012} as a semi-Lagrangian formulation which does not require remeshing. Particles are used for the advection, while the rest of the equations are solved on a mesh, using classical finite elements, leading to good representations of both the advection and the incompressibility. Another cost is however introduced, which is the management of particles. The different parts of this algorithm are described in the section below.
 

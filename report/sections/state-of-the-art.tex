@@ -3,9 +3,9 @@
 The present study is concerned with the simulation of incompressible Newtonian fluids. As such, the relevant physical equations are the incompressible Navier-Stokes equations, which are
 \begin{align}
 	\Div \vect u &= 0, \\
-	\rho \left( \pdv{\vect u}{t} + \vect u \cdot \grad \vect u \right ) &= \rho \vect g - \grad p + \lap \vect u, \label{eq:momentum-conservation}
+	\rho \left( \pdv{\vect u}{t} + \vect u \cdot \grad \vect u \right ) &= \rho \vect g - \grad p + \mu\lap \vect u, \label{eq:momentum-conservation}
 \end{align}
-with $\vect u$ the velocity of the fluid, $\rho$ its density, $t$ the time, $\vect g$ the gravitational acceleration, and $p$ the pressure.
+with $\vect u$ the velocity of the fluid, $\rho$ its density, $t$ the time, $\vect g$ the gravitational acceleration, $p$ the pressure, and $\mu$ the dynamic viscosity.
 
 In the sections that follow, the motivation for the PFEM--2 method will be explained by comparing it to other CFD methods. Then, the method itself will be explained. Finally, implementation details will be discussed.
 
