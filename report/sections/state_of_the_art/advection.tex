@@ -11,7 +11,7 @@ While \autoref{eq:xivs} can be computed analytically \cite{idelsohnLargeTimestep
 \begin{equation*}
 	\cfl = \Delta t_i \max_e{\frac{\nm{\vect u^n_e}}{h_e}},
 \end{equation*}
-with $\Delta t_i$ the intermediate time-step, $\vect u^n_e$ the mean velocity of element $e$, and $h_e = \sqrt{2 J / \pi}$, remains under $\num{0.1}$. This leads to
+with $\Delta t_i$ the intermediate time-step, $\vect u^n_e$ the mean velocity of element $e$, and $h_e = \sqrt{2 J / \pi}$, remains under $\num{0.1}$. Note that here $J$ is the determinant of the Jacobian matrix used for the change of variable linked to the isoparametric elements, hence $J = 2A$ with $A$ the area of the triangular element. This leads to
 \begin{equation*}
 	% \Delta t_i \le \frac{\num{0.1} \Delta x}{\max \nm{\vect u}}.
 	\Delta t_i \le \cfl \min_e \frac{h_e}{\nm{\vect u_e^n}}.
@@ -45,3 +45,8 @@ Another observation is that this algorithm is massively parallelisable. As each 
 	\end{algorithmic}
 \end{algorithm}
 
+One can note that the error associated with the resolution of the integral defined in \autoref{eq:xivs} using the forward Euler method is of order $1$, with respect to the time-step $\Delta t^E$ used for this resolution. It can be obtained that, using the fact that the intermediate CFL is imposed at $0.1$,
+\begin{equation*}
+O(\Delta t^E) = O(0.1 \min_e \frac{h_e}{\nm{\vect u_e}}).
+\end{equation*}
+Then, it can be expected that the error will decrease as the mesh becomes more refined, but will increase for smaller velocities.

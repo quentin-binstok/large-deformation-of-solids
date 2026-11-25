@@ -1,0 +1,11 @@
+\subsection{Implementation details}
+
+Several points linked to the practical implementation of this algorithm still need to be discussed. First, the evolution of the time-step will be considered. Afterwards, the logic for the addition and removal of particles will be described.
+
+The time-step $\Delta t$ is not fixed in this method. The different developments realized above do not change when taking this into account. If both the CFL and the current time-step are below the maxima defined by the user, then $\Delta t$ is increased as $\Delta t^{n + 1} = \Delta t^n \times f_{\text{inc}}$ with $f_{\text{inf}}$ an increase factor defined by the user. The value chosen here is $2^{1 / 20}$, meaning that if no constraint is reached, the time-step doubles every $20$ iterations.
+
+If increasing $\Delta t$ would bring it above the maximum admissible value, then it is simply set to its maximum. However, if it was found that the CFL reached is greater than the maximum set by the user, then the time-step is decreased, following the rule
+\begin{equation*}
+\Delta t^{n + 1} = \Delta t \times \left( 0.85 + 0.15 \frac{\cfl_{\max}}{\cfl^n} \right)
+\end{equation*}
+with $\cfl_{\max}$ the maximum CFL, and $\cfl^n$ the CFL reached at iteration $n$. Finally, if the maximum number of Picard iterations was reached during the Eulerian part, then the iteration is restarted using a smaller time-step, which is computed by multiplying $\Delta t$ with a coefficient smaller than $1$, chosen by the user. The value chosen here was $1.9 / 2$, to try to keep the time-step as constant as possible. In practice, using a value much lower, such as $0.5$, would be advisable.
